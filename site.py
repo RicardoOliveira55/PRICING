@@ -183,7 +183,7 @@ def tela_login():
         aviso = st.empty()
         usuario = st.text_input(
             "Usuário",
-            placeholder="usuário ou e-mail corporativo",
+            placeholder=" ",
             key="login_usuario",
         ).strip()
         senha = st.text_input(
