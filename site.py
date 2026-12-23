@@ -182,7 +182,7 @@ def tela_login():
         )
         aviso = st.empty()
         usuario = st.text_input(
-            "E-mail ou Usuário",
+            "Usuário",
             placeholder="usuário ou e-mail corporativo",
             key="login_usuario",
         ).strip()
@@ -194,7 +194,7 @@ def tela_login():
         )
         entrar = _botao(st.form_submit_button, "Entrar  →", key="btn_entrar", type="primary")
         st.markdown(
-            '<div class="lg-foot"><span>Acesso exclusivo</span></div>',
+            '<div class="lg-foot"><span>Acesso exclusivo AD</span></div>',
             unsafe_allow_html=True,
         )
 
