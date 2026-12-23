@@ -35,6 +35,8 @@ if "tentativas" not in st.session_state:
     st.session_state.tentativas = 0
 if "bloqueado_ate" not in st.session_state:
     st.session_state.bloqueado_ate = 0.0
+if "tema_claro" not in st.session_state:
+    st.session_state.tema_claro = False
 
 MAX_TENTATIVAS = 5
 BLOQUEIO_SEGUNDOS = 60
@@ -53,7 +55,7 @@ def verificar_credenciais(usuario_digitado: str, senha_digitada: str) -> bool:
 
 CSS_LOGIN = """
 .block-container {
-    padding-top: max(5.2rem, calc(50vh - 300px)); padding-bottom: 5rem;
+    padding-top: max(2.5rem, calc(50vh - 285px)); padding-bottom: 4.5rem;
     padding-left: 1rem; padding-right: 1rem; max-width: calc(400px + 2rem); margin: 0 auto;
 }
 
@@ -89,8 +91,66 @@ CSS_LOGIN = """
 }
 .lg-foot {
     margin-top: .6rem; padding-top: 1.25rem; border-top: 1px solid rgba(31, 31, 35, .8);
-    display: flex; justify-content: space-between; gap: 1rem; font-size: 11px; color: #71717a;
+    font-size: 11px; color: #71717a;
 }
+
+/* botão de tema (pílula fixa no rodapé da tela) */
+.stApp [data-testid="stElementContainer"].st-key-btn_tema {
+    position: fixed !important; bottom: 22px; left: 50%; transform: translateX(-50%);
+    width: auto !important; z-index: 50;
+}
+.st-key-btn_tema button {
+    min-height: 32px; height: 32px; width: auto !important; padding: 0 16px; border-radius: 999px;
+    font-size: .72rem; gap: .4rem;
+}
+.st-key-btn_tema button p {font-size: .72rem;}
+"""
+
+
+def css_tema(claro: bool) -> str:
+    """Escuro: fundo liso e botão claro. Claro: mesma tela em tons claros."""
+    if not claro:
+        return """
+html, body {background: #09090B;}
+.stApp {background: #09090B !important;}
+[data-testid="stFormSubmitButton"] button {
+    background: #E6E6E6 !important; color: #09090B !important; border: none !important;
+    box-shadow: 0 0 25px rgba(230, 230, 230, .08) !important;
+}
+[data-testid="stFormSubmitButton"] button:hover {background: #ffffff !important;}
+.st-key-btn_tema button {background: rgba(17, 17, 20, .85); border: 1px solid #1F1F23; color: #a1a1aa;}
+.st-key-btn_tema button:hover {border-color: #71717a; color: #ffffff; background: rgba(17, 17, 20, .85);}
+"""
+    return """
+html, body {background: #F4F5F7;}
+.stApp {background: #F4F5F7 !important; color: #09090B;}
+[data-testid="stForm"] {
+    background: #FFFFFF !important; border: 1px solid #E4E4E7 !important;
+    box-shadow: 0 24px 60px -20px rgba(24, 24, 27, .18) !important;
+}
+[data-testid="stForm"]::before {background: linear-gradient(to right, transparent, rgba(24, 24, 27, .14), transparent);}
+.lg-title {color: #09090B;} .lg-sub {color: #71717a;}
+[data-testid="stWidgetLabel"] p {color: #52525b !important;}
+[data-testid="stTextInputRootElement"], [data-baseweb="input"], [data-baseweb="base-input"],
+[data-baseweb="input"] > div {background-color: #FFFFFF !important;}
+[data-baseweb="input"] {border: 1px solid #D4D4D8 !important;}
+[data-baseweb="input"]:hover {border-color: #A1A1AA !important;}
+[data-baseweb="input"]:focus-within {border-color: #52525B !important;}
+[data-baseweb="input"] input {color: #09090B !important; -webkit-text-fill-color: #09090B !important;}
+input::placeholder {color: #A1A1AA !important; -webkit-text-fill-color: #A1A1AA !important;}
+[data-baseweb="input"] button {color: #71717a !important;}
+[data-baseweb="input"] button:hover {color: #09090B !important;}
+.lg-foot {border-top: 1px solid #E4E4E7; color: #71717a;}
+[data-testid="stFormSubmitButton"] button {
+    background: #09090B !important; color: #FFFFFF !important; border: none !important;
+    box-shadow: 0 8px 20px -8px rgba(9, 9, 11, .45) !important;
+}
+[data-testid="stFormSubmitButton"] button p {color: #FFFFFF !important;}
+[data-testid="stFormSubmitButton"] button:hover {background: #27272A !important;}
+[data-testid="stAlert"] {background: #FEF2F2 !important; border: 1px solid #FECACA !important;}
+[data-testid="stAlert"], [data-testid="stAlert"] * {color: #B91C1C !important;}
+.st-key-btn_tema button {background: #FFFFFF; border: 1px solid #D4D4D8; color: #52525b;}
+.st-key-btn_tema button:hover {border-color: #71717a; color: #09090B; background: #FFFFFF;}
 """
 
 
@@ -104,13 +164,18 @@ def _botao(funcao, rotulo, **extra):
     return funcao(rotulo)
 
 
+def _alternar_tema():
+    st.session_state.tema_claro = not st.session_state.tema_claro
+
+
 def tela_login():
-    st.markdown("<style>" + tema.CSS_BASE + CSS_LOGIN + "</style>", unsafe_allow_html=True)
-    st.markdown(tema.topbar() + tema.rodape(), unsafe_allow_html=True)
+    claro = st.session_state.tema_claro
+    st.markdown("<style>" + tema.CSS_BASE + CSS_LOGIN + css_tema(claro) + "</style>", unsafe_allow_html=True)
+    logo = tema.logo(78, 38, cor="#18181B", glifo="#F4F4F5") if claro else tema.logo(78, 38)
 
     with st.form("login_form", clear_on_submit=False):
         st.markdown(
-            '<div class="lg-head">' + tema.logo(78, 38)
+            '<div class="lg-head">' + logo
             + '<div class="lg-title">PRICING</div>'
             '<div class="lg-sub">Insira suas credenciais corporativas para continuar</div></div>',
             unsafe_allow_html=True,
@@ -129,8 +194,7 @@ def tela_login():
         )
         entrar = _botao(st.form_submit_button, "Entrar  →", key="btn_entrar", type="primary")
         st.markdown(
-            '<div class="lg-foot"><span>Acesso exclusivo</span>'
-            '<span>Esqueceu a senha? Fale com o administrador</span></div>',
+            '<div class="lg-foot"><span>Acesso exclusivo</span></div>',
             unsafe_allow_html=True,
         )
 
@@ -152,6 +216,12 @@ def tela_login():
                     st.session_state.tentativas = 0
                     st.session_state.bloqueado_ate = agora + BLOQUEIO_SEGUNDOS
                 aviso.error("Usuário ou senha inválidos.")
+
+    rotulo, icone = ("Tema Escuro", ":material/dark_mode:") if claro else ("Tema Claro", ":material/light_mode:")
+    try:
+        st.button(rotulo, key="btn_tema", icon=icone, on_click=_alternar_tema)
+    except TypeError:
+        st.button(rotulo, key="btn_tema", on_click=_alternar_tema)
 
 
 def sair():
